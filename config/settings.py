@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from datetime import timedelta
 import os
-
+import ssl
 
 from pathlib import Path
 
@@ -179,16 +179,21 @@ DATABASES = {
     }
 }
 
+
+
+
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [os.getenv("Redis_URL")],
-            "capacity": 100,
-            "expiry": 10,
+            "hosts": [{
+                "address": os.getenv("Redis_URL"),
+                "ssl_cert_reqs": ssl.CERT_NONE,
+            }],
         },
     },
 }
+
 
 
 SIMPLE_JWT = {

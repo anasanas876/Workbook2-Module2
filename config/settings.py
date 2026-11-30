@@ -181,18 +181,26 @@ DATABASES = {
 
 
 
-
 CHANNEL_LAYERS = {
     "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [{
-                "address": os.getenv("Redis_URL"),
-                "ssl_cert_reqs": ssl.CERT_NONE,
-            }],
-        },
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
     },
 }
+
+
+
+
+# CHANNEL_LAYERS = {
+#     "default": {
+#         "BACKEND": "channels_redis.core.RedisChannelLayer",
+#         "CONFIG": {
+#             "hosts": [{
+#                 "address": os.getenv("Redis_URL"),
+#                 "ssl_cert_reqs": ssl.CERT_NONE,
+#             }],
+#         },
+#     },
+# }
 
 
 

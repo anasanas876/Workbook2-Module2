@@ -35,5 +35,7 @@ urlpatterns = [
     path("showrooms/",views.get_rooms),
     path("acceptfiles/",views.accept_files),
     path("shownotes/", views.shownotes),
-    path("showmessages/<id>/",views.showmessages)
+    path("showmessages/<id>/",views.showmessages),
+    path("rooms/<int:room_id>/messages/create/", views.create_message),
+    path("workspaces/create/", views.create_workspace)
 ]

@@ -1,4 +1,4 @@
-
+from django.shortcuts import get_object_or_404
 from django.shortcuts import render
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import permission_classes
@@ -620,3 +620,78 @@ def create_room(request):
 
 def accept_files(request):
     return render(request,'index.html')
+
+
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_message(request, room_id):
+    content = (request.data.get("content") or "").strip()
+
+    if not content:
+        return Response(
+            {"Success": False, "details": "Message cannot be empty"}, status=400
+        )
+    if len(content) > 2000:
+        return Response(
+            {"Success": False, "details": "Message is too long (max 2000 characters)"},
+            status=400,
+        )
+
+    room = get_object_or_404(Room, id=room_id)
+
+    # ASSUMPTION: Message has fields room, sender (FK to User) and content.
+    # If sender is a CharField, use sender=request.user.username instead.
+    message = Message.objects.create(
+        room=room,
+        sender=request.user,
+        content=content,
+    )
+
+    return Response(
+        {
+            "Success": True,
+            "message": {
+                "id": message.id,
+                "sender": request.user.username,
+                "content": message.content,
+            },
+        },
+        status=201,
+    )
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_workspace(request):
+    
+    if request.user.role not in ("admin", "manager","employee"):
+        return Response(
+            {"Success": False, "details": "Only managers and admins and employees can create workspaces"},
+            status=403,
+        )
+
+    title = (request.data.get("title") or "").strip()
+
+    if not title:
+        return Response(
+            {"Success": False, "details": "Workspace name is required"}, status=400
+        )
+    if len(title) > 100:
+        return Response(
+            {"Success": False, "details": "Workspace name is too long (max 100)"},
+            status=400,
+        )
+
+    workspace = WorkSpace.objects.create(
+        name=title,
+        
+    )
+
+    return Response(
+        {
+            "Success": True,
+            "workspace": {"id": workspace.id, "title": workspace.name},
+        },
+        status=201,
+    )
